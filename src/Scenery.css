@@ -1,0 +1,184 @@
+/* ── Scene container ───────────────────────────── */
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  border-radius: inherit;
+}
+.scene.strip {
+  position: relative;
+  height: 96px;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.15);
+}
+
+.scene-sky { position: absolute; inset: 0; }
+
+/* real video backdrop — fades in over the CSS scene once it plays */
+.scene-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.scene-video.playing { opacity: 1; }
+.scene-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 100% at 50% 0%, transparent 30%, rgba(2, 6, 23, 0.85) 100%);
+}
+
+.silhouette {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 55%;
+}
+.scene.strip .silhouette { height: 70%; }
+
+/* ── Per-act skies ─────────────────────────────── */
+.scene-woods .scene-sky {
+  background: linear-gradient(180deg, #14302a 0%, #0c2620 45%, #071712 100%);
+}
+.scene-caverns .scene-sky {
+  background: linear-gradient(180deg, #2a0f08 0%, #531a0a 55%, #1a0905 100%);
+}
+.scene-frost .scene-sky {
+  background: linear-gradient(180deg, #14304a 0%, #1d4a6b 50%, #0a1a2b 100%);
+}
+.scene-keep .scene-sky {
+  background: linear-gradient(180deg, #1a1030 0%, #2a1540 45%, #07040f 100%);
+}
+.scene-keep.mood-victory .scene-sky {
+  background: linear-gradient(180deg, #3a2a55 0%, #b86b4a 60%, #f4b14a 100%);
+}
+
+/* ── Fog (woods) ───────────────────────────────── */
+.fog { position: absolute; inset: 0; }
+.fog-band {
+  position: absolute;
+  left: -50%;
+  width: 200%;
+  height: 50px;
+  background: radial-gradient(closest-side, rgba(200, 230, 220, 0.18), transparent);
+  filter: blur(8px);
+  animation: drift linear infinite;
+}
+.fog-band.f1 { bottom: 18%; animation-duration: 26s; }
+.fog-band.f2 { bottom: 38%; opacity: 0.7; animation-duration: 38s; animation-direction: reverse; }
+.fog-band.f3 { bottom: 8%; opacity: 0.5; animation-duration: 32s; }
+@keyframes drift {
+  from { transform: translateX(-8%); }
+  to { transform: translateX(8%); }
+}
+
+/* ── Leaves (woods) ────────────────────────────── */
+.leaves span {
+  position: absolute;
+  top: -8%;
+  animation-name: leaffall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes leaffall {
+  0% { transform: translate(0, -10%) rotate(0deg); }
+  100% { transform: translate(var(--drift), 520%) rotate(540deg); }
+}
+
+/* ── Embers (caverns / keep) ───────────────────── */
+.embers span {
+  position: absolute;
+  bottom: -5%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffd27a 0%, #ff7a18 55%, transparent 75%);
+  box-shadow: 0 0 8px #ff8c2b;
+  animation-name: emberrise;
+  animation-timing-function: ease-in;
+  animation-iteration-count: infinite;
+}
+@keyframes emberrise {
+  0% { transform: translate(0, 0) scale(1); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(var(--drift), -480%) scale(0.3); opacity: 0; }
+}
+
+/* ── Snow (frost) ──────────────────────────────── */
+.snow span {
+  position: absolute;
+  top: -5%;
+  border-radius: 50%;
+  background: #eaf6ff;
+  box-shadow: 0 0 4px rgba(234, 246, 255, 0.8);
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes snowfall {
+  0% { transform: translate(0, -10%); }
+  100% { transform: translate(var(--drift), 600%); }
+}
+
+/* aurora glow at frost */
+.aurora {
+  position: absolute;
+  top: 0;
+  left: -20%;
+  width: 140%;
+  height: 60%;
+  background: linear-gradient(120deg, transparent, rgba(110, 231, 183, 0.25), transparent, rgba(125, 211, 252, 0.25), transparent);
+  filter: blur(20px);
+  animation: aurora 12s ease-in-out infinite alternate;
+}
+@keyframes aurora {
+  from { transform: translateX(-6%) skewX(-6deg); opacity: 0.6; }
+  to { transform: translateX(6%) skewX(6deg); opacity: 1; }
+}
+
+/* ── Keep extras ───────────────────────────────── */
+.moon {
+  position: absolute;
+  top: 16%;
+  right: 16%;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fdf6e3, #cbb994);
+  box-shadow: 0 0 40px rgba(253, 246, 227, 0.5);
+}
+.scene.strip .moon { width: 28px; height: 28px; top: 12%; }
+.sunrise {
+  position: absolute;
+  bottom: -30%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60%;
+  height: 60%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe9a8 0%, rgba(255, 177, 74, 0.6) 45%, transparent 70%);
+  filter: blur(6px);
+}
+.lightning {
+  position: absolute;
+  inset: 0;
+  background: rgba(190, 180, 255, 0.5);
+  opacity: 0;
+  animation: flash 7s infinite;
+}
+@keyframes flash {
+  0%, 92%, 100% { opacity: 0; }
+  93% { opacity: 0.6; }
+  94% { opacity: 0.1; }
+  95% { opacity: 0.7; }
+  96% { opacity: 0; }
+}
+
+/* respect reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .fx span, .fog-band, .aurora, .lightning { animation: none !important; }
+  .lightning { display: none; }
+}
